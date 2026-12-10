@@ -26,5 +26,9 @@ void main() {
     expect(find.text('Sampah 1 dari 10'), findsOneWidget);
     expect(find.text('Pilih tong yang sesuai'), findsOneWidget);
     expect(find.text('Tanya EcoBot'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Kembali ke menu awal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai bermain'), findsOneWidget);
   });
 }

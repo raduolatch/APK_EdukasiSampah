@@ -38,6 +38,12 @@ class PlayScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Pilah Sampah'),
         automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: 'Kembali ke menu awal',
+          onPressed: () =>
+              Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false),
+          icon: const Icon(Icons.home_outlined),
+        ),
         actions: [
           IconButton(
             tooltip: 'Cara bermain',
@@ -110,8 +116,7 @@ class PlayScreen extends StatelessWidget {
                             controller.lastAnswerCorrect &&
                             item.binType == type,
                         onTap: () => controller.submitAnswer(type),
-                        onDrop: (WasteItem _) =>
-                            controller.submitAnswer(type),
+                        onDrop: (WasteItem _) => controller.submitAnswer(type),
                       );
                     },
                   ),
