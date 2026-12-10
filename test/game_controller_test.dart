@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:aplikasi_edukasisampah/models/bin_type.dart';
 import 'package:aplikasi_edukasisampah/services/game_controller.dart';
 import 'package:aplikasi_edukasisampah/services/score_storage.dart';
@@ -44,6 +46,21 @@ void main() {
     expect(game.correctCount, 10);
     expect(game.score, 100);
     expect(await ScoreStorage().loadHighScore(), 100);
+    game.dispose();
+  });
+
+  test('consecutive rounds do not repeat any waste items', () {
+    final game = GameController(
+      scoreStorage: ScoreStorage(),
+      random: Random(7),
+    );
+    game.startNewGame();
+    final firstRoundIds = game.roundItems.map((item) => item.id).toSet();
+
+    game.startNewGame();
+    final secondRoundIds = game.roundItems.map((item) => item.id).toSet();
+
+    expect(firstRoundIds.intersection(secondRoundIds), isEmpty);
     game.dispose();
   });
 }

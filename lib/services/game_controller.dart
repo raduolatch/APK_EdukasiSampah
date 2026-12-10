@@ -16,6 +16,7 @@ class GameController extends ChangeNotifier {
   final Random _random;
 
   List<WasteItem> _roundItems = [];
+  Set<String> _previousRoundIds = {};
   final Map<String, int> _wrongAttempts = {};
   int _currentIndex = 0;
   int _score = 0;
@@ -60,8 +61,15 @@ class GameController extends ChangeNotifier {
   }
 
   void startNewGame() {
-    final shuffled = List<WasteItem>.of(wasteData)..shuffle(_random);
+    final unseenFromLastRound = wasteData
+        .where((item) => !_previousRoundIds.contains(item.id))
+        .toList();
+    final shuffled = unseenFromLastRound.length >= totalItems
+        ? unseenFromLastRound
+        : List<WasteItem>.of(wasteData);
+    shuffled.shuffle(_random);
     _roundItems = shuffled.take(totalItems).toList(growable: false);
+    _previousRoundIds = _roundItems.map((item) => item.id).toSet();
     _currentIndex = 0;
     _score = 0;
     _correctCount = 0;

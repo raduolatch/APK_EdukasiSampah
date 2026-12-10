@@ -8,8 +8,9 @@ import 'screens/play_screen.dart';
 import 'screens/result_screen.dart';
 import 'screens/start_screen.dart';
 import 'services/chat_service.dart';
+import 'services/chat_history_storage.dart';
+import 'services/gemini_chat_service.dart';
 import 'services/game_controller.dart';
-import 'services/rule_based_chat_service.dart';
 import 'services/score_storage.dart';
 
 class PilahSampahApp extends StatelessWidget {
@@ -26,7 +27,14 @@ class PilahSampahApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => GameController(scoreStorage: ScoreStorage()),
         ),
-        Provider<ChatService>(create: (_) => RuleBasedChatService()),
+        Provider(create: (_) => ChatHistoryStorage()),
+        ProxyProvider<ChatHistoryStorage, ChatService>(
+          update: (_, historyStorage, _) =>
+              GeminiChatService(historyStorage: historyStorage),
+          dispose: (_, service) {
+            if (service is GeminiChatService) service.close();
+          },
+        ),
       ],
       child: MaterialApp(
         title: 'Pilah Sampah',

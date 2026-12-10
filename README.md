@@ -1,7 +1,12 @@
 # Pilah Sampah
 
 Aplikasi edukasi pemilahan sampah menggunakan Flutter dan Material 3. Aplikasi
-berjalan tanpa login atau backend; skor tertinggi saja yang disimpan di perangkat.
+berjalan tanpa login atau backend. Skor tertinggi dan riwayat percakapan EcoBot
+disimpan secara lokal di perangkat.
+
+Setiap ronde mengambil 10 sampah secara acak dari 44 contoh; ronde berikutnya
+tidak mengulang item dari ronde sebelumnya. Daftar soal game masih dikurasi lokal.
+Gemini saat ini digunakan untuk percakapan EcoBot, bukan untuk membuat soal game.
 
 ## Menjalankan
 
@@ -12,9 +17,29 @@ flutter pub get
 flutter run
 ```
 
-Orientasi aplikasi dikunci ke portrait. Font DM Serif Display dan DM Sans
-menggunakan `google_fonts`; sambungan internet mungkin dibutuhkan untuk memuat
-font pertama kali.
+Orientasi aplikasi dikunci ke portrait. Gemini dan font DM Serif Display/DM Sans
+memerlukan sambungan internet.
+
+## Mengaktifkan Gemini
+
+Tempel key dari Google AI Studio ke file `.env` di folder utama proyek, pada
+baris berikut:
+
+```dotenv
+GEMINI_API_KEY=API_KEY_ANDA
+```
+
+File `.env` sudah diabaikan Git. Jika belum ada, salin `.env.example` menjadi
+`.env`, lalu isi nilainya. Jalankan ulang aplikasi setelah mengubah key.
+
+Peringatan: `.env` disertakan sebagai aset aplikasi saat build, sehingga key
+tetap dapat diekstrak dari APK. Cara ini hanya cocok untuk uji lokal/pribadi.
+Untuk distribusi publik gunakan backend/proxy yang menyimpan key, batasi key
+hanya ke Gemini API, dan tetapkan kuota.
+
+Riwayat chat juga tersimpan di perangkat dan ikut dikirim ke Gemini sebagai
+konteks percakapan terbaru. Gunakan tombol hapus riwayat pada halaman EcoBot
+untuk menghapusnya.
 
 ## Skenario uji manual
 
