@@ -15,6 +15,12 @@ class ResultScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Hasil permainan'),
         automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: 'Kembali ke menu awal',
+          onPressed: () =>
+              Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false),
+          icon: const Icon(Icons.home_outlined),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.pushNamed(context, '/chat'),
@@ -137,6 +143,20 @@ class ResultScreen extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/',
+                (route) => false,
+              ),
+              icon: const Icon(Icons.home_outlined),
+              label: const Text('Kembali ke menu awal'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                foregroundColor: const Color(0xFF123D2E),
               ),
             ),
           ],
