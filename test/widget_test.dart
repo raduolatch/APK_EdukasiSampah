@@ -7,10 +7,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:aplikasi_edukasisampah/app.dart';
 import 'package:aplikasi_edukasisampah/models/bin_type.dart';
+import 'package:aplikasi_edukasisampah/screens/play_screen.dart';
+import 'package:aplikasi_edukasisampah/services/game_controller.dart';
+import 'package:aplikasi_edukasisampah/services/score_storage.dart';
 import 'package:aplikasi_edukasisampah/widgets/bin_tile.dart';
 
 void main() {
@@ -58,5 +62,60 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('correct answer displays its explanation', (
+    WidgetTester tester,
+  ) async {
+    final game = GameController(scoreStorage: ScoreStorage())..startNewGame();
+    final item = game.currentItem!;
+    game.submitAnswer(item.binType);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<GameController>.value(
+        value: game,
+        child: const MaterialApp(home: PlayScreen()),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alasannya: ${item.explanation}'), findsOneWidget);
+    game.dispose();
+  });
+
+  testWidgets('second wrong answer displays the correct bin and explanation', (
+    WidgetTester tester,
+  ) async {
+    final game = GameController(scoreStorage: ScoreStorage())..startNewGame();
+    final item = game.currentItem!;
+    final wrongBin = BinType.values.firstWhere((bin) => bin != item.binType);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<GameController>.value(
+        value: game,
+        child: const MaterialApp(home: PlayScreen()),
+      ),
+    );
+    game.submitAnswer(wrongBin);
+    await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Coba lagi'));
+    await tester.tap(find.text('Coba lagi'));
+    await tester.pump();
+    game.submitAnswer(wrongBin);
+    await tester.pump();
+
+    expect(
+      find.textContaining(
+        'Jawaban yang benar: tong ${item.binType.colorName} '
+        '(${item.binType.label}).',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining(item.explanation), findsOneWidget);
+    expect(find.text('Lanjut'), findsOneWidget);
+    game.dispose();
   });
 }

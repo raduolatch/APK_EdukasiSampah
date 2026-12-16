@@ -13,7 +13,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('wrong answer keeps the item and retry can score it', () async {
+  test('correct answer after one retry earns half points', () async {
     final game = GameController(scoreStorage: ScoreStorage())..startNewGame();
     final item = game.currentItem!;
     final wrongBin = BinType.values.firstWhere((bin) => bin != item.binType);
@@ -22,14 +22,39 @@ void main() {
     expect(game.currentItem, same(item));
     expect(game.score, 0);
     expect(game.wrongBin, wrongBin);
+    expect(game.canRetry, isTrue);
 
     game.tryAgain();
     expect(game.feedbackVisible, isFalse);
     game.submitAnswer(item.binType);
-    expect(game.score, 10);
+    expect(game.score, 5);
     expect(game.correctCount, 1);
+    expect(game.canContinue, isTrue);
     game.dispose();
   });
+
+  test(
+    'second wrong answer reveals a resolved question without points',
+    () async {
+      final game = GameController(scoreStorage: ScoreStorage())..startNewGame();
+      final item = game.currentItem!;
+      final wrongBin = BinType.values.firstWhere((bin) => bin != item.binType);
+
+      game.submitAnswer(wrongBin);
+      game.tryAgain();
+      game.submitAnswer(wrongBin);
+
+      expect(game.score, 0);
+      expect(game.correctCount, 0);
+      expect(game.canRetry, isFalse);
+      expect(game.canContinue, isTrue);
+      expect(game.currentItem, same(item));
+
+      await game.continueGame();
+      expect(game.currentIndex, 1);
+      game.dispose();
+    },
+  );
 
   test('game selects ten unique items and stores the high score', () async {
     final game = GameController(scoreStorage: ScoreStorage())..startNewGame();

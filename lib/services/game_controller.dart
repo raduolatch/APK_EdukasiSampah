@@ -25,6 +25,7 @@ class GameController extends ChangeNotifier {
   BinType? _wrongBin;
   bool _feedbackVisible = false;
   bool _lastAnswerCorrect = false;
+  bool _retryUsed = false;
   bool _isFinished = false;
 
   List<WasteItem> get roundItems => List.unmodifiable(_roundItems);
@@ -39,6 +40,9 @@ class GameController extends ChangeNotifier {
   BinType? get wrongBin => _wrongBin;
   bool get feedbackVisible => _feedbackVisible;
   bool get lastAnswerCorrect => _lastAnswerCorrect;
+  bool get canRetry => _feedbackVisible && !_lastAnswerCorrect && !_retryUsed;
+  bool get canContinue =>
+      _feedbackVisible && (_lastAnswerCorrect || _retryUsed);
   bool get isFinished => _isFinished;
   Map<String, int> get wrongAttempts => Map.unmodifiable(_wrongAttempts);
 
@@ -77,6 +81,7 @@ class GameController extends ChangeNotifier {
     _wrongBin = null;
     _feedbackVisible = false;
     _lastAnswerCorrect = false;
+    _retryUsed = false;
     _isFinished = false;
     notifyListeners();
   }
@@ -88,7 +93,7 @@ class GameController extends ChangeNotifier {
     _feedbackVisible = true;
     _lastAnswerCorrect = chosenBin == item.binType;
     if (_lastAnswerCorrect) {
-      _score += 10;
+      _score += _retryUsed ? 5 : 10;
       _correctCount++;
       _wrongBin = null;
     } else {
@@ -99,14 +104,15 @@ class GameController extends ChangeNotifier {
   }
 
   void tryAgain() {
-    if (!_feedbackVisible || _lastAnswerCorrect) return;
+    if (!canRetry) return;
+    _retryUsed = true;
     _feedbackVisible = false;
     _wrongBin = null;
     notifyListeners();
   }
 
   Future<bool> continueGame() async {
-    if (!_feedbackVisible || !_lastAnswerCorrect) return false;
+    if (!canContinue) return false;
 
     _feedbackVisible = false;
     _wrongBin = null;
@@ -121,6 +127,7 @@ class GameController extends ChangeNotifier {
     }
 
     _currentIndex++;
+    _retryUsed = false;
     notifyListeners();
     return false;
   }

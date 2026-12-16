@@ -19,8 +19,10 @@ class HowToPlayScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Pilih salah satu dari 10 sampah acak. Seret kartu ke tong yang sesuai, '
-            'atau ketuk tong untuk memilih. Jika pilihan belum tepat, coba lagi '
-            'tanpa kehilangan sampah.',
+            'atau ketuk tong untuk memilih. Jawaban benar pada percobaan pertama '
+            'mendapat 10 poin. Jika salah, kamu punya satu kali percobaan ulang; '
+            'jawaban benar setelah mencoba ulang mendapat 5 poin. Jika masih salah, '
+            'jawaban dan penjelasannya akan ditampilkan tanpa mendapat poin.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.5),
           ),
           const SizedBox(height: 20),

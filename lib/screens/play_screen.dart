@@ -113,7 +113,9 @@ class PlayScreen extends StatelessWidget {
                             controller.wrongBin == type,
                         isCorrect:
                             controller.feedbackVisible &&
-                            controller.lastAnswerCorrect &&
+                            (controller.lastAnswerCorrect ||
+                                (controller.canContinue &&
+                                    !controller.lastAnswerCorrect)) &&
                             item.binType == type,
                         onTap: () => controller.submitAnswer(type),
                         onDrop: (WasteItem _) => controller.submitAnswer(type),
@@ -125,13 +127,16 @@ class PlayScreen extends StatelessWidget {
                     FeedbackCard(
                       isCorrect: controller.lastAnswerCorrect,
                       message: controller.lastAnswerCorrect
-                          ? item.explanation
-                          : 'Sampahnya masih di sini. Perhatikan jenis bahannya, '
-                                'lalu pilih tong lain. Kamu bisa mencoba lagi.',
-                      buttonLabel: controller.lastAnswerCorrect
+                          ? 'Alasannya: ${item.explanation}'
+                          : controller.canRetry
+                          ? 'Belum tepat. Perhatikan jenis bahannya, lalu pilih '
+                                'tong lain. Kamu masih punya satu kali percobaan.'
+                          : 'Jawaban yang benar: tong ${item.binType.colorName} '
+                                '(${item.binType.label}). ${item.explanation}',
+                      buttonLabel: controller.canContinue
                           ? 'Lanjut'
                           : 'Coba lagi',
-                      onPressed: controller.lastAnswerCorrect
+                      onPressed: controller.canContinue
                           ? () => _continue(context)
                           : controller.tryAgain,
                     ),

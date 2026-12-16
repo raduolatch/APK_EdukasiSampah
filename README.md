@@ -4,10 +4,13 @@ Aplikasi edukasi pemilahan sampah menggunakan Flutter dan Material 3. Aplikasi
 berjalan tanpa login atau backend. Skor tertinggi dan riwayat percakapan EcoBot
 disimpan secara lokal di perangkat.
 
-Setiap ronde mengambil 10 sampah secara acak dari 44 contoh; ronde berikutnya
+Setiap ronde mengambil 10 sampah secara acak dari 45 contoh; ronde berikutnya
 tidak mengulang item dari ronde sebelumnya. Daftar soal game masih dikurasi lokal.
 Gemini digunakan untuk percakapan EcoBot, yang dapat menjawab pertanyaan umum
 dan pertanyaan seputar sampah; Gemini tidak digunakan untuk membuat soal game.
+Jawaban benar pada percobaan pertama mendapat 10 poin; jawaban benar setelah satu
+kali mencoba ulang mendapat 5 poin. Jika dua kali salah, jawaban dan penjelasan
+ditampilkan tanpa poin.
 
 ## Menjalankan
 
@@ -45,15 +48,17 @@ untuk menghapusnya.
 ## Skenario uji manual
 
 1. **Jawaban benar:** mulai bermain, pilih tong yang cocok atau seret sampah ke
-   tongnya. Pastikan kartu “Anda benar!”, penjelasan, skor bertambah 10, dan
-   tombol “Lanjut” muncul.
-2. **Jawaban salah lalu coba lagi:** pilih tong yang tidak cocok. Pastikan
-   sampah tetap tampil, tong tersebut bertanda “Bukan di sini”, jawaban benar
-   tidak dibocorkan, dan “Coba lagi” mengaktifkan pemilihan ulang.
-3. **Selesaikan 10 sampah:** jawab dan lanjutkan sampai akhir. Pastikan halaman
+   tongnya. Pastikan alasan pemilahan ditampilkan, skor bertambah 10, dan tombol
+   “Lanjut” muncul.
+2. **Jawaban salah lalu benar saat mencoba ulang:** pilih tong yang tidak cocok,
+   lalu pilih tong yang benar saat mencoba ulang. Pastikan skor bertambah 5.
+3. **Dua kali jawaban salah:** pilih tong yang salah dua kali. Pastikan poin tidak
+   bertambah, jawaban yang benar beserta alasannya ditampilkan, dan tombol “Lanjut”
+   muncul.
+4. **Selesaikan 10 sampah:** jawab dan lanjutkan sampai akhir. Pastikan halaman
    hasil menunjukkan skor, jumlah dari 10, sampah yang paling sering tertukar
    (jika ada), dan tong yang benar. Main lagi untuk memastikan ronde baru dimulai.
-4. **Pertanyaan EcoBot dikenali:** buka EcoBot dan kirim “Kertas berminyak masuk
-   mana?”. Pastikan jawaban menjelaskan tong residu dan mengingatkan aturan lokal.
-5. **Pertanyaan di luar topik:** kirim pertanyaan yang tidak terkait sampah.
-   Pastikan EcoBot membatasi topik dengan sopan dan memberi contoh pertanyaan.
+5. **Pertanyaan EcoBot tentang sampah:** buka EcoBot dan kirim “Kertas berminyak
+   masuk mana?”. Pastikan jawaban menjelaskan tong residu dan mengingatkan aturan lokal.
+6. **Pertanyaan umum:** kirim pertanyaan seperti “Apakah Bumi itu bulat?” dan pastikan
+   EcoBot menjawabnya tanpa menolak hanya karena tidak berkaitan dengan sampah.
