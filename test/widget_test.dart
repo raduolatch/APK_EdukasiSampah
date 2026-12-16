@@ -5,10 +5,13 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:aplikasi_edukasisampah/app.dart';
+import 'package:aplikasi_edukasisampah/models/bin_type.dart';
+import 'package:aplikasi_edukasisampah/widgets/bin_tile.dart';
 
 void main() {
   setUp(() {
@@ -30,5 +33,30 @@ void main() {
     await tester.tap(find.byTooltip('Kembali ke menu awal'));
     await tester.pumpAndSettle();
     expect(find.text('Mulai bermain'), findsOneWidget);
+  });
+
+  testWidgets('correct recyclable bin status fits inside its tile', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 168,
+              height: 118,
+              child: BinTile(
+                type: BinType.recyclable,
+                isCorrect: true,
+                onTap: () {},
+                onDrop: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
   });
 }

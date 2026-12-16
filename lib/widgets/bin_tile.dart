@@ -28,10 +28,9 @@ class BinTile extends StatelessWidget {
         : isCorrect
         ? 'Tong yang tepat'
         : type.label;
+    final showStatus = isWrong || isCorrect;
     final background = isWrong ? const Color(0xFFFFE7E2) : type.color;
-    final foreground = isWrong
-        ? const Color(0xFF812D23)
-        : type.foregroundColor;
+    final foreground = isWrong ? const Color(0xFF812D23) : type.foregroundColor;
 
     return DragTarget<WasteItem>(
       onWillAcceptWithDetails: (_) => enabled,
@@ -41,7 +40,8 @@ class BinTile extends StatelessWidget {
         return Semantics(
           button: true,
           enabled: enabled,
-          label: '${type.colorName}, tong ${type.label}. ${type.examples}'
+          label:
+              '${type.colorName}, tong ${type.label}. ${type.examples}'
               '${isWrong ? '. Bukan di sini' : ''}'
               '${isCorrect ? '. Tong yang tepat' : ''}',
           child: Material(
@@ -54,7 +54,10 @@ class BinTile extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 constraints: const BoxConstraints(minHeight: 112),
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: showStatus ? 8 : 14,
+                ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
@@ -65,22 +68,29 @@ class BinTile extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(type.icon, size: 28, color: foreground),
-                    const SizedBox(height: 7),
+                    Icon(
+                      type.icon,
+                      size: showStatus ? 24 : 28,
+                      color: foreground,
+                    ),
+                    SizedBox(height: showStatus ? 4 : 7),
                     Text(
                       '${type.colorName} · ${type.label}',
                       textAlign: TextAlign.center,
+                      maxLines: showStatus ? 2 : null,
                       style: TextStyle(
                         color: foreground,
                         fontWeight: FontWeight.w800,
-                        fontSize: 13,
+                        fontSize: showStatus ? 12 : 13,
                       ),
                     ),
-                    if (isWrong || isCorrect) ...[
-                      const SizedBox(height: 4),
+                    if (showStatus) ...[
+                      const SizedBox(height: 2),
                       Text(
                         title,
                         textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: foreground,
                           fontSize: 12,
