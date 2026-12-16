@@ -6,7 +6,8 @@ disimpan secara lokal di perangkat.
 
 Setiap ronde mengambil 10 sampah secara acak dari 44 contoh; ronde berikutnya
 tidak mengulang item dari ronde sebelumnya. Daftar soal game masih dikurasi lokal.
-Gemini saat ini digunakan untuk percakapan EcoBot, bukan untuk membuat soal game.
+Gemini digunakan untuk percakapan EcoBot, yang dapat menjawab pertanyaan umum
+dan pertanyaan seputar sampah; Gemini tidak digunakan untuk membuat soal game.
 
 ## Menjalankan
 

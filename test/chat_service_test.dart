@@ -18,9 +18,18 @@ void main() {
     () async {
       var sawKeyHeader = false;
       var sentThinkingConfiguration = false;
+      var sentGeneralQuestionInstruction = false;
       final client = MockClient((request) async {
         sawKeyHeader = request.headers['x-goog-api-key'] == 'test-key';
         final body = jsonDecode(request.body) as Map<String, dynamic>;
+        final systemInstruction =
+            body['system_instruction'] as Map<String, dynamic>;
+        final instructionParts = systemInstruction['parts'] as List<dynamic>;
+        final instructionText =
+            (instructionParts.first as Map<String, dynamic>)['text'] as String;
+        sentGeneralQuestionInstruction = instructionText.contains(
+          'pertanyaan umum maupun pertanyaan tentang sampah',
+        );
         final generationConfig =
             body['generationConfig'] as Map<String, dynamic>;
         final thinkingConfig =
@@ -53,6 +62,7 @@ void main() {
       );
       expect(sawKeyHeader, isTrue);
       expect(sentThinkingConfiguration, isTrue);
+      expect(sentGeneralQuestionInstruction, isTrue);
       gemini.close();
     },
   );
