@@ -13,12 +13,11 @@ class GeminiChatService implements ChatService {
     http.Client? client,
     String? apiKey,
     ChatHistoryStorage? historyStorage,
-  })
-    : _client = client ?? http.Client(),
-      _apiKey = apiKey ?? dotenv.env['GEMINI_API_KEY'] ?? '',
-      _historyStorage = historyStorage ?? ChatHistoryStorage();
+  }) : _client = client ?? http.Client(),
+       _apiKey = apiKey ?? dotenv.env['GEMINI_API_KEY'] ?? '',
+       _historyStorage = historyStorage ?? ChatHistoryStorage();
 
-  static const _model = 'gemini-4-hydrogen';
+  static const _model = 'gemini-3.5-flash-lite';
   static const _endpoint =
       'https://generativelanguage.googleapis.com/v1beta/models/'
       '$_model:generateContent';
@@ -71,27 +70,47 @@ class GeminiChatService implements ChatService {
               ],
             },
             'contents': contents,
-            'generationConfig': {
-              'temperature': 0.3,
-              'maxOutputTokens': 512,
-              'thinkingConfig': {'thinkingLevel': 'low'},
-            },
+            'generationConfig': {'temperature': 0.3, 'maxOutputTokens': 512},
           }),
         )
         .timeout(const Duration(seconds: 30));
 
-    final payload = jsonDecode(response.body);
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final error = payload is Map<String, dynamic> ? payload['error'] : null;
-      final errorMessage = error is Map<String, dynamic>
-          ? error['message']
-          : null;
+      String? errorMessage;
+      try {
+        final payload = jsonDecode(response.body);
+        final error = payload is Map<String, dynamic> ? payload['error'] : null;
+        final message = error is Map<String, dynamic> ? error['message'] : null;
+        errorMessage = message is String ? message : null;
+      } on FormatException {
+        errorMessage = null;
+      }
+
+      if (response.statusCode == 503) {
+        throw Exception(
+          'layanan Gemini sedang mengalami lonjakan permintaan (503). '
+          'Coba lagi beberapa saat.',
+        );
+      }
+      if (response.statusCode == 429) {
+        throw Exception(
+          'batas permintaan Gemini telah tercapai (429). '
+          'Tunggu sebentar lalu coba lagi.',
+        );
+      }
+      if (response.statusCode == 404) {
+        throw Exception(
+          'model atau akses Gemini tidak ditemukan (404)'
+          '${errorMessage == null ? '.' : ': $errorMessage'}',
+        );
+      }
       throw Exception(
-        'Gemini API gagal (${response.statusCode})'
-        '${errorMessage is String ? ': $errorMessage' : '.'}',
+        'layanan Gemini gagal merespons (${response.statusCode}). '
+        '${errorMessage ?? 'Coba lagi.'}',
       );
     }
 
+    final payload = jsonDecode(response.body);
     if (payload is! Map<String, dynamic>) {
       throw const FormatException('Respons Gemini tidak berbentuk objek JSON.');
     }

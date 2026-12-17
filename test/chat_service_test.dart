@@ -17,10 +17,14 @@ void main() {
     'Gemini service sends the key in a header and parses its answer',
     () async {
       var sawKeyHeader = false;
-      var sentThinkingConfiguration = false;
+      var requestedCurrentModel = false;
+      var sentInvalidThinkingConfiguration = false;
       var sentGeneralQuestionInstruction = false;
       final client = MockClient((request) async {
         sawKeyHeader = request.headers['x-goog-api-key'] == 'test-key';
+        requestedCurrentModel = request.url.path.endsWith(
+          '/models/gemini-3.5-flash-lite:generateContent',
+        );
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         final systemInstruction =
             body['system_instruction'] as Map<String, dynamic>;
@@ -32,9 +36,9 @@ void main() {
         );
         final generationConfig =
             body['generationConfig'] as Map<String, dynamic>;
-        final thinkingConfig =
-            generationConfig['thinkingConfig'] as Map<String, dynamic>;
-        sentThinkingConfiguration = thinkingConfig['thinkingLevel'] == 'low';
+        sentInvalidThinkingConfiguration = generationConfig.containsKey(
+          'thinkingConfig',
+        );
         return http.Response(
           jsonEncode({
             'candidates': [
@@ -61,7 +65,8 @@ void main() {
         contains('merah'),
       );
       expect(sawKeyHeader, isTrue);
-      expect(sentThinkingConfiguration, isTrue);
+      expect(requestedCurrentModel, isTrue);
+      expect(sentInvalidThinkingConfiguration, isFalse);
       expect(sentGeneralQuestionInstruction, isTrue);
       gemini.close();
     },
@@ -79,6 +84,65 @@ void main() {
       await expectLater(
         gemini.answer('Bagaimana memilah sampah?'),
         throwsA(isA<StateError>()),
+      );
+      gemini.close();
+    },
+  );
+
+  test('Gemini service explains a temporary 503 response', () async {
+    final gemini = GeminiChatService(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'error': {
+              'message': 'This model is currently experiencing high demand.',
+            },
+          }),
+          503,
+        ),
+      ),
+      apiKey: 'test-key',
+      historyStorage: ChatHistoryStorage(),
+    );
+
+    await expectLater(
+      gemini.answer('Baterai masuk tong mana?'),
+      throwsA(
+        isA<Exception>().having(
+          (error) => error.toString(),
+          'message',
+          contains('(503)'),
+        ),
+      ),
+    );
+    gemini.close();
+  });
+
+  test(
+    'Gemini service includes the API explanation for a 404 response',
+    () async {
+      final gemini = GeminiChatService(
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'error': {'message': 'API key not valid.'},
+            }),
+            404,
+          ),
+        ),
+        apiKey: 'test-key',
+        historyStorage: ChatHistoryStorage(),
+      );
+
+      await expectLater(
+        gemini.answer('Halo'),
+        throwsA(
+          isA<Exception>().having(
+            (error) => error.toString(),
+            'message',
+            contains('API key not valid.'),
+          ),
+        ),
       );
       gemini.close();
     },
@@ -123,17 +187,11 @@ void main() {
 
     final contents = requestBodies[1]['contents'] as List<dynamic>;
     expect(contents, hasLength(3));
-    expect(
-      (contents.first as Map<String, dynamic>)['role'],
-      'user',
-    );
+    expect((contents.first as Map<String, dynamic>)['role'], 'user');
     expect(
       ((contents.first as Map<String, dynamic>)['parts'] as List).first['text'],
       'Botol plastik masuk tong mana?',
     );
-    expect(
-      (contents.last as Map<String, dynamic>)['role'],
-      'user',
-    );
+    expect((contents.last as Map<String, dynamic>)['role'], 'user');
   });
 }
